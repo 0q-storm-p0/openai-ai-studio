@@ -1,0 +1,1915 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OpenAI AI Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <style>
+        :root {
+            --bg-deep: #050a18;
+            --bg-navy: #0a1428;
+            --glass-bg: rgba(13, 25, 48, 0.56);
+            --glass-bg-strong: rgba(10, 20, 40, 0.74);
+            --glass-input: rgba(6, 13, 28, 0.65);
+            --glass-border: rgba(148, 197, 255, 0.16);
+            --glass-border-hover: rgba(96, 165, 250, 0.38);
+            --glass-highlight: rgba(255, 255, 255, 0.08);
+            --accent-blue: #3b82f6;
+            --accent-cyan: #06b6d4;
+            --accent-sky: #38bdf8;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --text-dim: #64748b;
+            --shadow-glass: 0 20px 50px rgba(2, 6, 23, 0.55);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background-color: var(--bg-deep);
+            background-image:
+                radial-gradient(circle at 12% 10%, rgba(37, 99, 235, 0.28) 0%, transparent 42%),
+                radial-gradient(circle at 88% 18%, rgba(6, 182, 212, 0.22) 0%, transparent 40%),
+                radial-gradient(circle at 50% 92%, rgba(29, 78, 216, 0.24) 0%, transparent 50%),
+                linear-gradient(160deg, #040814 0%, #091329 52%, #050b1a 100%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            font-family: "Inter", "Vazirmatn", -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        html[lang="fa"] body {
+            font-family: "Vazirmatn", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        /* Subtle Glass Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(6, 13, 28, 0.4);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(56, 189, 248, 0.25);
+            border-radius: 999px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(56, 189, 248, 0.45);
+        }
+
+        /* Sticky Frosted Glass Header */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 16px 6%;
+            background: rgba(6, 13, 28, 0.65);
+            backdrop-filter: blur(20px) saturate(150%);
+            -webkit-backdrop-filter: blur(20px) saturate(150%);
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .logo {
+            font-size: 21px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            direction: ltr;
+        }
+
+        .logo-star {
+            color: var(--accent-sky);
+            text-shadow: 0 0 16px rgba(56, 189, 248, 0.7);
+        }
+
+        .logo span.accent {
+            background: linear-gradient(135deg, #60a5fa, #38bdf8, #22d3ee);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-mode {
+            color: #bae6fd;
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            padding: 6px 13px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        /* US / FA Language Switcher */
+        .lang-switch {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(10, 20, 40, 0.72);
+            border: 1px solid var(--glass-border);
+            border-radius: 999px;
+            padding: 3px;
+            gap: 3px;
+            direction: ltr;
+        }
+
+        .lang-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border: 0;
+            border-radius: 999px;
+            padding: 6px 11px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .lang-btn:hover {
+            color: #ffffff;
+            background: rgba(56, 189, 248, 0.12);
+        }
+
+        .lang-btn.active {
+            background: linear-gradient(135deg, #2563eb, #0ea5e9);
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
+        }
+
+        main {
+            max-width: 1060px;
+            margin: 42px auto;
+            padding: 0 20px;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 40px;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin: 0 0 10px;
+            background: linear-gradient(135deg, #ffffff 15%, #bae6fd 65%, #38bdf8 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        html[lang="fa"] h1 {
+            letter-spacing: 0;
+            line-height: 1.4;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            margin: 0 0 30px;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        /* Glass Mode Switcher */
+        .mode-switcher-wrap {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 26px;
+        }
+
+        .mode-switcher {
+            display: inline-flex;
+            background: var(--glass-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 6px;
+            gap: 6px;
+            box-shadow: var(--shadow-glass), inset 0 1px 0 var(--glass-highlight);
+        }
+
+        .mode-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border: 0;
+            border-radius: 11px;
+            padding: 11px 22px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.22s ease;
+        }
+
+        .mode-btn:hover {
+            color: #ffffff;
+            background: rgba(56, 189, 248, 0.1);
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, #2563eb, #0284c7);
+            color: #ffffff;
+            box-shadow: 0 8px 22px rgba(37, 99, 235, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+        }
+
+        /* Frosted Glass Panels */
+        .panel,
+        .result {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px) saturate(145%);
+            -webkit-backdrop-filter: blur(20px) saturate(145%);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 26px;
+            box-shadow: var(--shadow-glass), inset 0 1px 0 var(--glass-highlight);
+        }
+
+        .panel+.panel,
+        .mode-section {
+            margin-top: 22px;
+        }
+
+        .section-title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .section-title {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 700;
+            color: #f8fafc;
+        }
+
+        label {
+            display: block;
+            margin: 18px 0 9px;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #cbd5e1;
+        }
+
+        .panel>label:first-child {
+            margin-top: 0;
+        }
+
+        input,
+        textarea,
+        select {
+            width: 100%;
+            background: var(--glass-input);
+            color: #f8fafc;
+            border: 1px solid rgba(148, 197, 255, 0.18);
+            border-radius: 12px;
+            padding: 13px 14px;
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: #64748b;
+        }
+
+        input:hover,
+        textarea:hover,
+        select:hover {
+            border-color: rgba(96, 165, 250, 0.34);
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            border-color: var(--accent-sky);
+            background: rgba(8, 17, 36, 0.85);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+        }
+
+        .ltr-input {
+            direction: ltr;
+            text-align: left;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+            line-height: 1.65;
+        }
+
+        select option,
+        select optgroup {
+            background: #0c1730;
+            color: #f8fafc;
+        }
+
+        .settings {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        button {
+            cursor: pointer;
+            border: 0;
+            border-radius: 12px;
+            padding: 14px 20px;
+            font-size: 15px;
+            font-weight: 700;
+            font-family: inherit;
+            transition: transform 0.16s ease, box-shadow 0.2s ease, background 0.2s ease, opacity 0.2s ease;
+        }
+
+        .generate {
+            width: 100%;
+            margin-top: 24px;
+            background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%);
+            color: #ffffff;
+            box-shadow: 0 10px 26px rgba(14, 165, 233, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+        }
+
+        .generate:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 14px 32px rgba(14, 165, 233, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+        }
+
+        button:disabled {
+            opacity: 0.55;
+            cursor: wait;
+            transform: none;
+        }
+
+        .status {
+            text-align: center;
+            color: #7dd3fc;
+            margin: 18px 0 0;
+            min-height: 24px;
+            overflow-wrap: anywhere;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .status.error {
+            color: #fda4af;
+        }
+
+        .hint {
+            color: var(--text-muted);
+            font-size: 12px;
+            line-height: 1.6;
+            margin-top: 8px;
+        }
+
+        .result {
+            margin-top: 25px;
+            display: none;
+        }
+
+        .result h2 {
+            margin-top: 0;
+            margin-bottom: 18px;
+            font-size: 20px;
+            color: #f8fafc;
+        }
+
+        .result img {
+            width: 100%;
+            border-radius: 14px;
+            display: block;
+            border: 1px solid var(--glass-border);
+        }
+
+        .download {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 14px;
+            background: rgba(30, 58, 138, 0.45);
+            border: 1px solid rgba(96, 165, 250, 0.32);
+            color: #e0f2fe;
+            text-decoration: none;
+            padding: 11px 18px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-weight: 600;
+            transition: background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .download:hover {
+            background: rgba(37, 99, 235, 0.55);
+            border-color: rgba(56, 189, 248, 0.6);
+        }
+
+        .custom {
+            display: none;
+            margin-top: 10px;
+        }
+
+        .custom-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .warning {
+            background: rgba(14, 116, 144, 0.16);
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            padding: 13px 15px;
+            border-radius: 12px;
+            color: #bae6fd;
+            font-size: 12.5px;
+            line-height: 1.65;
+            margin-top: 16px;
+        }
+
+        .image-card {
+            margin-bottom: 28px;
+            padding: 16px;
+            border-radius: 16px;
+            background: rgba(8, 17, 36, 0.52);
+            border: 1px solid rgba(148, 197, 255, 0.12);
+        }
+
+        .image-card:last-child {
+            margin-bottom: 0;
+        }
+
+        .image-card p {
+            color: var(--text-muted);
+            font-size: 12.5px;
+            margin: 12px 0 0;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Chat Mode Glass Styles */
+        .chat-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-secondary {
+            background: rgba(30, 41, 59, 0.55);
+            color: #cbd5e1;
+            border: 1px solid var(--glass-border);
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 10px;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(51, 65, 85, 0.72);
+            border-color: var(--glass-border-hover);
+            color: #ffffff;
+        }
+
+        .chat-settings-details {
+            margin: 14px 0 18px;
+            background: rgba(6, 13, 28, 0.52);
+            border: 1px solid rgba(148, 197, 255, 0.14);
+            border-radius: 14px;
+            padding: 12px 16px;
+        }
+
+        .chat-settings-details summary {
+            cursor: pointer;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #7dd3fc;
+            user-select: none;
+        }
+
+        .chat-settings-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 14px;
+            margin-top: 14px;
+        }
+
+        .chat-settings-grid label {
+            margin-top: 0;
+        }
+
+        .temp-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .temp-row input[type="range"] {
+            padding: 0;
+            border: 0;
+            background: transparent;
+            accent-color: var(--accent-sky);
+            box-shadow: none;
+        }
+
+        .temp-value {
+            min-width: 34px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 700;
+            color: #38bdf8;
+            direction: ltr;
+        }
+
+        .chat-messages {
+            background: rgba(6, 13, 28, 0.62);
+            border: 1px solid rgba(148, 197, 255, 0.15);
+            border-radius: 16px;
+            padding: 18px;
+            height: 440px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .chat-empty {
+            margin: auto;
+            text-align: center;
+            color: var(--text-muted);
+            max-width: 400px;
+            line-height: 1.7;
+            font-size: 14px;
+        }
+
+        .chat-empty strong {
+            display: block;
+            color: #bae6fd;
+            font-size: 16.5px;
+            margin-bottom: 6px;
+        }
+
+        .message-row {
+            display: flex;
+            flex-direction: column;
+            max-width: 84%;
+        }
+
+        .message-row.user {
+            align-self: flex-end;
+            align-items: flex-end;
+        }
+
+        .message-row.assistant {
+            align-self: flex-start;
+            align-items: flex-start;
+        }
+
+        .message-meta {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+            padding: 0 4px;
+        }
+
+        .message-bubble {
+            padding: 13px 16px;
+            border-radius: 16px;
+            font-size: 14px;
+            line-height: 1.65;
+            word-break: break-word;
+        }
+
+        .message-row.user .message-bubble {
+            background: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
+            color: #ffffff;
+            border-end-end-radius: 5px;
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+        }
+
+        .message-row.assistant .message-bubble {
+            background: rgba(20, 34, 62, 0.78);
+            border: 1px solid rgba(148, 197, 255, 0.18);
+            color: #f1f5f9;
+            border-end-start-radius: 5px;
+            backdrop-filter: blur(10px);
+        }
+
+        .message-bubble pre {
+            background: rgba(4, 9, 20, 0.88);
+            border: 1px solid rgba(148, 197, 255, 0.18);
+            border-radius: 10px;
+            padding: 12px;
+            overflow-x: auto;
+            margin: 10px 0;
+            font-size: 13px;
+            line-height: 1.5;
+            direction: ltr;
+            text-align: left;
+        }
+
+        .message-bubble code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            background: rgba(56, 189, 248, 0.15);
+            color: #bae6fd;
+            padding: 2px 6px;
+            border-radius: 6px;
+            font-size: 13px;
+            direction: ltr;
+            unicode-bidi: isolate;
+        }
+
+        .message-bubble pre code {
+            background: transparent;
+            color: #e2e8f0;
+            padding: 0;
+            border-radius: 0;
+        }
+
+        .chat-composer {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+            align-items: flex-end;
+        }
+
+        .chat-composer textarea {
+            min-height: 54px;
+            max-height: 180px;
+            resize: vertical;
+            flex: 1;
+        }
+
+        .send-btn {
+            background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%);
+            color: #ffffff;
+            padding: 15px 22px;
+            white-space: nowrap;
+            height: 54px;
+            box-shadow: 0 8px 22px rgba(14, 165, 233, 0.3);
+        }
+
+        .send-btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 28px rgba(14, 165, 233, 0.42);
+        }
+
+        footer {
+            text-align: center;
+            color: var(--text-dim);
+            font-size: 12.5px;
+            padding: 34px 20px;
+        }
+
+        /* Bottom-Left Frosted Error Toast Notifications */
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            z-index: 9999;
+            max-width: 390px;
+            width: calc(100vw - 40px);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            pointer-events: none;
+        }
+
+        .toast {
+            pointer-events: auto;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            background: rgba(34, 13, 24, 0.84);
+            backdrop-filter: blur(18px) saturate(150%);
+            -webkit-backdrop-filter: blur(18px) saturate(150%);
+            border: 1px solid rgba(244, 63, 94, 0.38);
+            border-inline-start: 4px solid #f43f5e;
+            color: #ffe4e6;
+            border-radius: 14px;
+            padding: 14px 14px 14px 12px;
+            box-shadow: 0 16px 36px rgba(2, 6, 23, 0.6);
+            animation: toastSlideIn 0.24s ease-out forwards;
+            transition: opacity 0.22s ease, transform 0.22s ease;
+        }
+
+        .toast.closing {
+            opacity: 0;
+            transform: translateX(-18px);
+        }
+
+        @keyframes toastSlideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .toast-icon {
+            flex-shrink: 0;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: rgba(244, 63, 94, 0.2);
+            color: #fb7185;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 800;
+            margin-top: 1px;
+        }
+
+        .toast-body {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .toast-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #fda4af;
+            margin-bottom: 4px;
+        }
+
+        .toast-message {
+            font-size: 12.5px;
+            line-height: 1.55;
+            color: #ffe4e6;
+            overflow-wrap: anywhere;
+        }
+
+        .toast-close {
+            flex-shrink: 0;
+            background: transparent;
+            color: #fda4af;
+            border: 0;
+            padding: 2px 6px;
+            font-size: 18px;
+            line-height: 1;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: -2px -4px 0 0;
+        }
+
+        .toast-close:hover {
+            background: rgba(244, 63, 94, 0.22);
+            color: #ffffff;
+        }
+
+        @media (max-width: 650px) {
+            header {
+                padding: 14px 16px;
+                flex-wrap: wrap;
+            }
+
+            .header-mode {
+                display: none;
+            }
+
+            .settings,
+            .chat-settings-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .custom-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .mode-switcher {
+                width: 100%;
+            }
+
+            .mode-btn {
+                flex: 1;
+                padding: 11px 12px;
+                font-size: 13.5px;
+            }
+
+            .chat-composer {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .send-btn {
+                width: 100%;
+                height: auto;
+            }
+
+            .message-row {
+                max-width: 94%;
+            }
+
+            .panel,
+            .result {
+                padding: 20px 18px;
+            }
+
+            h1 {
+                font-size: 30px;
+            }
+
+            main {
+                margin-top: 28px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="logo">
+            <span class="logo-star">✦</span> OpenAI <span class="accent">AI Studio</span>
+        </div>
+
+        <div class="header-right">
+            <div class="header-mode" id="headerModeLabel">Image Generator</div>
+            <div class="lang-switch" role="group" aria-label="Language Switcher">
+                <button type="button" class="lang-btn active" id="langEnBtn" onclick="setLanguage('en')"
+                    aria-pressed="true">
+                    🇺🇸 US
+                </button>
+                <button type="button" class="lang-btn" id="langFaBtn" onclick="setLanguage('fa')" aria-pressed="false">
+                    🇮🇷 FA
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <h1 id="mainTitle">Create Anything with AI</h1>
+        <p class="subtitle" id="pageSubtitle">
+            Explore models and turn your imagination into images.
+        </p>
+
+        <!-- Mode Switcher -->
+        <div class="mode-switcher-wrap">
+            <div class="mode-switcher" role="tablist" aria-label="Studio Mode">
+                <button type="button" class="mode-btn active" id="imageModeBtn" role="tab" aria-selected="true"
+                    onclick="setMode('image')">
+                    🖼️ Image Mode
+                </button>
+                <button type="button" class="mode-btn" id="chatModeBtn" role="tab" aria-selected="false"
+                    onclick="setMode('chat')">
+                    💬 Text Chat Mode
+                </button>
+            </div>
+        </div>
+
+        <!-- Shared Configuration Panel (Always Visible for Both Modes) -->
+        <section class="panel" aria-label="Shared API and Model Configuration">
+            <label for="apiKey" id="apiKeyLabel">OpenAI API Key</label>
+            <input type="password" id="apiKey" class="ltr-input" placeholder="sk-..." autocomplete="off" />
+            <p class="hint" id="apiKeyHint">Your API key is held in page memory only.</p>
+
+            <label for="model" id="modelLabel">Select Model</label>
+            <select id="model">
+                <optgroup label="Flagship Models" data-i18n-group="groupFlagship">
+                    <option value="gpt-6.2-astra">GPT-6.2 Astra</option>
+                    <option value="gpt-6.2-sol">GPT-6.2 Sol</option>
+                    <option value="gpt-6.1-terra">GPT-6.1 Terra</option>
+                    <option value="gpt-6-luna">GPT-6 Luna</option>
+                </optgroup>
+                <optgroup label="Image Generation" data-i18n-group="groupImage">
+                    <option value="gpt-image-2.6-sunburst" selected>
+                        GPT-Image-2.6 Sunburst
+                    </option>
+                    <option value="gpt-image-2.6-flare">GPT-Image-2.6 Flare</option>
+                    <option value="gpt-image-2.5-sunburst">
+                        GPT-Image-2.5 Sunburst
+                    </option>
+                    <option value="gpt-image-2.5-flare">GPT-Image-2.5 Flare</option>
+                </optgroup>
+                <optgroup label="Realtime & Audio" data-i18n-group="groupAudio">
+                    <option value="gpt-live-1.1">GPT-Live-1.1</option>
+                    <option value="gpt-realtime-2.1">GPT-Realtime-2.1</option>
+                    <option value="gpt-realtime-2.1-mini">GPT-Realtime-2.1 mini</option>
+                    <option value="gpt-realtime-translate">
+                        GPT-Realtime-Translate
+                    </option>
+                    <option value="gpt-live-transcribe">GPT-Live-Transcribe</option>
+                    <option value="gpt-realtime-whisper">GPT-Realtime-Whisper</option>
+                    <option value="gpt-realtime-1.5">GPT-Realtime-1.5</option>
+                    <option value="gpt-audio-1.5">GPT-Audio-1.5</option>
+                    <option value="gpt-transcribe">GPT-Transcribe</option>
+                </optgroup>
+                <optgroup label="Cybersecurity" data-i18n-group="groupCyber">
+                    <option value="gpt-6-cyber">GPT-6 Cyber</option>
+                    <option value="gpt-5.6-cyber">GPT-5.6 Cyber</option>
+                </optgroup>
+                <optgroup label="Life Sciences" data-i18n-group="groupLife">
+                    <option value="gpt-rosalind-research">GPT-Rosalind Research</option>
+                </optgroup>
+                <optgroup label="Open-weight" data-i18n-group="groupOpen">
+                    <option value="gpt-oss-120b">GPT-OSS-120B</option>
+                    <option value="gpt-oss-20b">GPT-OSS-20B</option>
+                </optgroup>
+                <optgroup label="Embeddings" data-i18n-group="groupEmbed">
+                    <option value="text-embedding-3-large">
+                        Text Embedding 3 Large
+                    </option>
+                    <option value="text-embedding-3-small">
+                        Text Embedding 3 Small
+                    </option>
+                    <option value="text-embedding-ada-002">
+                        Text Embedding Ada 002
+                    </option>
+                </optgroup>
+                <optgroup label="More Models" data-i18n-group="groupMore">
+                    <option value="gpt-6-astra">GPT-6 Astra</option>
+                    <option value="gpt-6.1-sol">GPT-6.1 Sol</option>
+                    <option value="gpt-6-sol">GPT-6 Sol</option>
+                    <option value="gpt-5.6-sol">GPT-5.6 Sol</option>
+                    <option value="gpt-5.6-terra">GPT-5.6 Terra</option>
+                    <option value="gpt-5.6-luna">GPT-5.6 Luna</option>
+                    <option value="gpt-5.5">GPT-5.5</option>
+                    <option value="gpt-5.5-pro">GPT-5.5 Pro</option>
+                    <option value="gpt-5.4">GPT-5.4</option>
+                    <option value="gpt-5.4-pro">GPT-5.4 Pro</option>
+                    <option value="gpt-5.4-mini">GPT-5.4 mini</option>
+                    <option value="gpt-5.2">GPT-5.2</option>
+                    <option value="gpt-5.2-pro">GPT-5.2 Pro</option>
+                    <option value="omni-moderation-latest">
+                        Omni Moderation Latest
+                    </option>
+                </optgroup>
+                <optgroup label="Custom" data-i18n-group="groupCustom">
+                    <option value="__custom__" id="customModelOption">Custom model ID...</option>
+                </optgroup>
+            </select>
+
+            <div class="custom" id="customModelBox">
+                <label for="customModel" id="customModelLabel">Custom Model ID</label>
+                <input id="customModel" class="ltr-input" placeholder="Enter model ID" />
+            </div>
+
+            <div class="warning" id="modeWarning">
+                All models can be tried in either Image Mode or Text Chat Mode. If a selected model does not support the
+                active endpoint or parameters, the API error will be shown in a notification.
+            </div>
+        </section>
+
+        <!-- Separated Image Mode Section -->
+        <div id="imageModeSection" class="mode-section">
+            <section class="panel">
+                <label for="prompt" id="promptLabel">Image Prompt</label>
+                <textarea id="prompt" placeholder="Describe the image you want to create..."></textarea>
+
+                <div class="settings">
+                    <div>
+                        <label for="size" id="sizeLabel">Image Dimensions</label>
+                        <select id="size">
+                            <option value="256x256" data-size-key="256x256">Square (Small) — 256 × 256</option>
+                            <option value="512x512" data-size-key="512x512">Square (Medium) — 512 × 512</option>
+                            <option value="1024x1024" data-size-key="1024x1024" selected>Square (Standard) — 1024 × 1024
+                            </option>
+                            <option value="2048x2048" data-size-key="2048x2048">Square (High-Res) — 2048 × 2048</option>
+                            <option value="1536x1024" data-size-key="1536x1024">Landscape (3:2) — 1536 × 1024</option>
+                            <option value="1024x1536" data-size-key="1024x1536">Portrait (2:3) — 1024 × 1536</option>
+                            <option value="1280x720" data-size-key="1280x720">Widescreen (16:9 HD) — 1280 × 720</option>
+                            <option value="720x1280" data-size-key="720x1280">Vertical Video (9:16 HD) — 720 × 1280
+                            </option>
+                            <option value="1792x1024" data-size-key="1792x1024">Wide Landscape — 1792 × 1024</option>
+                            <option value="1024x1792" data-size-key="1024x1792">Tall Portrait — 1024 × 1792</option>
+                            <option value="1920x1080" data-size-key="1920x1080">Full HD Landscape (16:9) — 1920 × 1080
+                            </option>
+                            <option value="1080x1920" data-size-key="1080x1920">Full HD Portrait (9:16) — 1080 × 1920
+                            </option>
+                            <option value="auto" data-size-key="auto">Auto</option>
+                            <option value="__custom__" data-size-key="__custom__">Custom dimensions...</option>
+                        </select>
+
+                        <div class="custom" id="customSizeBox">
+                            <div class="custom-grid">
+                                <div>
+                                    <label for="customWidth" id="customWidthLabel">Width (px)</label>
+                                    <input type="number" id="customWidth" class="ltr-input" value="1024" min="1"
+                                        max="4096" />
+                                </div>
+                                <div>
+                                    <label for="customHeight" id="customHeightLabel">Height (px)</label>
+                                    <input type="number" id="customHeight" class="ltr-input" value="1024" min="1"
+                                        max="4096" />
+                                </div>
+                            </div>
+                            <p class="hint" id="customSizeHint">
+                                The selected model must support your custom dimensions.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="quality" id="qualityLabel">Quality</label>
+                        <select id="quality">
+                            <option value="low" data-quality-key="low">Low</option>
+                            <option value="medium" data-quality-key="medium">Medium</option>
+                            <option value="high" data-quality-key="high" selected>High</option>
+                            <option value="auto" data-quality-key="auto">Auto</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="count" id="countLabel">Number of Images</label>
+                        <select id="count">
+                            <option value="1">1 Image</option>
+                            <option value="2">2 Images</option>
+                            <option value="3">3 Images</option>
+                            <option value="4">4 Images</option>
+                            <option value="5">5 Images</option>
+                            <option value="6">6 Images</option>
+                            <option value="7">7 Images</option>
+                            <option value="8">8 Images</option>
+                            <option value="9">9 Images</option>
+                            <option value="10">10 Images</option>
+                            <option value="__custom__" id="customCountOption">Custom number...</option>
+                        </select>
+
+                        <div class="custom" id="customCountBox">
+                            <label for="customCount" id="customCountLabel">Custom image count</label>
+                            <input type="number" id="customCount" class="ltr-input" min="1" max="100" value="12" />
+                            <p class="hint" id="customCountHint">
+                                Enter between 1 and 100 images. API limits and costs apply.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="generate" id="generateBtn" onclick="generateImages()">
+                    ✨ Generate Images
+                </button>
+
+                <div class="status" id="status"></div>
+            </section>
+
+            <section class="result" id="result">
+                <h2 id="generatedImagesTitle">Generated Images</h2>
+                <div id="gallery"></div>
+            </section>
+        </div>
+
+        <!-- Separated Text / Chat Mode Section -->
+        <div id="chatModeSection" class="mode-section hidden">
+            <section class="panel">
+                <div class="section-title-row">
+                    <h2 class="section-title" id="chatWorkspaceTitle">Chat Workspace</h2>
+                    <div class="chat-header-actions">
+                        <button type="button" class="btn-secondary" id="clearChatBtn" onclick="clearChat()">
+                            Clear Chat
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Optional Collapsible Chat Settings -->
+                <details class="chat-settings-details">
+                    <summary id="chatSettingsSummary">Chat Settings (System Prompt &amp; Temperature)</summary>
+                    <div class="chat-settings-grid">
+                        <div>
+                            <label for="systemPrompt" id="systemPromptLabel">System Prompt</label>
+                            <input type="text" id="systemPrompt" value="You are a helpful assistant."
+                                placeholder="Set assistant behavior..." />
+                        </div>
+                        <div>
+                            <label for="temperature" id="temperatureLabel">Temperature</label>
+                            <div class="temp-row">
+                                <input type="range" id="temperature" min="0" max="2" step="0.1" value="0.7"
+                                    oninput="document.getElementById('tempValue').textContent = this.value" />
+                                <span class="temp-value" id="tempValue">0.7</span>
+                            </div>
+                        </div>
+                    </div>
+                </details>
+
+                <!-- Scrollable Chat Conversation History -->
+                <div class="chat-messages" id="chatMessages" aria-live="polite">
+                    <div class="chat-empty" id="chatEmptyState">
+                        <strong id="chatEmptyTitle">Start a conversation</strong>
+                        <span id="chatEmptyDesc">Select a model above, enter your message below, and press Enter or
+                            click Send.</span>
+                    </div>
+                </div>
+
+                <!-- Chat Composer -->
+                <div class="chat-composer">
+                    <textarea id="chatInput"
+                        placeholder="Type your message... (Enter to send, Shift+Enter for new line)"
+                        rows="2"></textarea>
+                    <button type="button" class="send-btn" id="sendChatBtn" onclick="sendChatMessage()">
+                        Send ↗
+                    </button>
+                </div>
+
+                <div class="status" id="chatStatus"></div>
+            </section>
+        </div>
+    </main>
+
+    <footer id="footerText">AI Studio · Powered by OpenAI API</footer>
+
+    <!-- Bottom-Left Error Toast Stack -->
+    <div id="toastContainer" class="toast-container" aria-live="assertive" aria-atomic="false"></div>
+
+    <script>
+        // Complete English (US) and Persian (FA) translations
+        const translations = {
+            en: {
+                pageTitle: "OpenAI AI Studio",
+                mainTitle: "Create Anything with AI",
+                headerImage: "Image Generator",
+                headerChat: "Text Chat",
+                subtitleImage: "Explore models and turn your imagination into images.",
+                subtitleChat: "Chat with AI models using your shared API key and model selection.",
+                imageModeBtn: "🖼️ Image Mode",
+                chatModeBtn: "💬 Text Chat Mode",
+                apiKeyLabel: "OpenAI API Key",
+                apiKeyHint: "Your API key is held in page memory only.",
+                modelLabel: "Select Model",
+                groupFlagship: "Flagship Models",
+                groupImage: "Image Generation",
+                groupAudio: "Realtime & Audio",
+                groupCyber: "Cybersecurity",
+                groupLife: "Life Sciences",
+                groupOpen: "Open-weight",
+                groupEmbed: "Embeddings",
+                groupMore: "More Models",
+                groupCustom: "Custom",
+                customModelOption: "Custom model ID...",
+                customModelLabel: "Custom Model ID",
+                customModelPlaceholder: "Enter model ID",
+                modeWarning: "All models can be tried in either Image Mode or Text Chat Mode. If a selected model does not support the active endpoint or parameters, the API error will be shown in a notification.",
+                promptLabel: "Image Prompt",
+                promptPlaceholder: "Describe the image you want to create...",
+                sizeLabel: "Image Dimensions",
+                sizes: {
+                    "256x256": "Square (Small) — 256 × 256",
+                    "512x512": "Square (Medium) — 512 × 512",
+                    "1024x1024": "Square (Standard) — 1024 × 1024",
+                    "2048x2048": "Square (High-Res) — 2048 × 2048",
+                    "1536x1024": "Landscape (3:2) — 1536 × 1024",
+                    "1024x1536": "Portrait (2:3) — 1024 × 1536",
+                    "1280x720": "Widescreen (16:9 HD) — 1280 × 720",
+                    "720x1280": "Vertical Video (9:16 HD) — 720 × 1280",
+                    "1792x1024": "Wide Landscape — 1792 × 1024",
+                    "1024x1792": "Tall Portrait — 1024 × 1792",
+                    "1920x1080": "Full HD Landscape (16:9) — 1920 × 1080",
+                    "1080x1920": "Full HD Portrait (9:16) — 1080 × 1920",
+                    "auto": "Auto",
+                    "__custom__": "Custom dimensions..."
+                },
+                customWidthLabel: "Width (px)",
+                customHeightLabel: "Height (px)",
+                customSizeHint: "The selected model must support your custom dimensions.",
+                qualityLabel: "Quality",
+                qualities: {
+                    low: "Low",
+                    medium: "Medium",
+                    high: "High",
+                    auto: "Auto"
+                },
+                countLabel: "Number of Images",
+                countSingular: "Image",
+                countPlural: "Images",
+                customCountOption: "Custom number...",
+                customCountLabel: "Custom image count",
+                customCountHint: "Enter between 1 and 100 images. API limits and costs apply.",
+                generateBtn: "✨ Generate Images",
+                generatingBtn: "Generating...",
+                generatedImagesTitle: "Generated Images",
+                downloadImage: (n) => "↓ Download Image " + n,
+                imageCardInfo: (n, size) => "Image " + n + " · " + size,
+                chatWorkspaceTitle: "Chat Workspace",
+                clearChatBtn: "Clear Chat",
+                chatSettingsSummary: "Chat Settings (System Prompt & Temperature)",
+                systemPromptLabel: "System Prompt",
+                systemPromptDefault: "You are a helpful assistant.",
+                systemPromptPlaceholder: "Set assistant behavior...",
+                temperatureLabel: "Temperature",
+                chatEmptyTitle: "Start a conversation",
+                chatEmptyDesc: "Select a model above, enter your message below, and press Enter or click Send.",
+                chatInputPlaceholder: "Type your message... (Enter to send, Shift+Enter for new line)",
+                sendBtn: "Send ↗",
+                thinkingBtn: "Thinking...",
+                youLabel: "You",
+                assistantLabel: "Assistant",
+                footerText: "AI Studio · Powered by OpenAI API",
+                errTitleValidation: "Validation Error",
+                errTitleImage: "Image Generation Error",
+                errTitleChat: "Chat Error",
+                errApiKey: "Please enter your OpenAI API key.",
+                errPrompt: "Please enter an image prompt.",
+                errModel: "Please enter a model ID.",
+                errMessage: "Please enter a message to send.",
+                errDimensions: "Width and height must be integers between 1 and 4096.",
+                errCount: "Image count must be an integer between 1 and 100.",
+                statusPreparing: "Preparing your image requests...",
+                statusGenerating: (i, total) => "Generating image " + i + " of " + total + "...",
+                statusGenerated: (n) => "✓ Generated " + n + " images!",
+                statusWaitingChat: (model) => "Waiting for response from " + model + "...",
+                errorPrefix: "Error: "
+            },
+            fa: {
+                pageTitle: "استودیو هوش مصنوعی OpenAI",
+                mainTitle: "هر چیزی را با هوش مصنوعی بسازید",
+                headerImage: "تولید تصویر",
+                headerChat: "گفتگوی متنی",
+                subtitleImage: "مدل‌ها را کاوش کنید و تخیل خود را به تصویر تبدیل کنید.",
+                subtitleChat: "با کلید API و مدل انتخابی مشترک خود با مدل‌های هوش مصنوعی گفتگو کنید.",
+                imageModeBtn: "🖼️ حالت تصویر",
+                chatModeBtn: "💬 حالت گفتگو",
+                apiKeyLabel: "کلید OpenAI API",
+                apiKeyHint: "کلید API شما فقط در حافظه همین صفحه نگهداری می‌شود.",
+                modelLabel: "انتخاب مدل",
+                groupFlagship: "مدل‌های پرچم‌دار",
+                groupImage: "تولید تصویر",
+                groupAudio: "صوتی و زنده",
+                groupCyber: "امنیت سایبری",
+                groupLife: "علوم زیستی",
+                groupOpen: "متن‌باز (Open-weight)",
+                groupEmbed: "بردارسازی (Embeddings)",
+                groupMore: "مدل‌های بیشتر",
+                groupCustom: "سفارشی",
+                customModelOption: "شناسه مدل سفارشی...",
+                customModelLabel: "شناسه مدل سفارشی",
+                customModelPlaceholder: "شناسه مدل را وارد کنید",
+                modeWarning: "تمام مدل‌ها در هر دو حالت تصویر و گفتگوی متنی قابل آزمایش هستند. اگر مدل انتخاب‌شده از این بخش یا پارامترها پشتیبانی نکند، خطای API به صورت اعلان نمایش داده می‌شود.",
+                promptLabel: "توضیح تصویر (پرامپت)",
+                promptPlaceholder: "تصویری که می‌خواهید ساخته شود را توصیف کنید...",
+                sizeLabel: "ابعاد تصویر",
+                sizes: {
+                    "256x256": "مربع (کوچک) — 256 × 256",
+                    "512x512": "مربع (متوسط) — 512 × 512",
+                    "1024x1024": "مربع (استاندارد) — 1024 × 1024",
+                    "2048x2048": "مربع (کیفیت بالا) — 2048 × 2048",
+                    "1536x1024": "افقی (3:2) — 1536 × 1024",
+                    "1024x1536": "عمودی (2:3) — 1024 × 1536",
+                    "1280x720": "عریض (16:9 HD) — 1280 × 720",
+                    "720x1280": "ویدیوی عمودی (9:16 HD) — 720 × 1280",
+                    "1792x1024": "افقی عریض — 1792 × 1024",
+                    "1024x1792": "عمودی بلند — 1024 × 1792",
+                    "1920x1080": "افقی Full HD (16:9) — 1920 × 1080",
+                    "1080x1920": "عمودی Full HD (9:16) — 1080 × 1920",
+                    "auto": "خودکار",
+                    "__custom__": "ابعاد سفارشی..."
+                },
+                customWidthLabel: "عرض (پیکسل)",
+                customHeightLabel: "ارتفاع (پیکسل)",
+                customSizeHint: "مدل انتخاب‌شده باید از ابعاد سفارشی شما پشتیبانی کند.",
+                qualityLabel: "کیفیت",
+                qualities: {
+                    low: "پایین",
+                    medium: "متوسط",
+                    high: "بالا",
+                    auto: "خودکار"
+                },
+                countLabel: "تعداد تصاویر",
+                countSingular: "تصویر",
+                countPlural: "تصویر",
+                customCountOption: "تعداد سفارشی...",
+                customCountLabel: "تعداد تصویر سفارشی",
+                customCountHint: "عددی بین ۱ تا ۱۰۰ وارد کنید. محدودیت‌ها و هزینه‌های API اعمال می‌شود.",
+                generateBtn: "✨ تولید تصویر",
+                generatingBtn: "در حال تولید...",
+                generatedImagesTitle: "تصاویر تولیدشده",
+                downloadImage: (n) => "↓ دانلود تصویر " + n,
+                imageCardInfo: (n, size) => "تصویر " + n + " · " + size,
+                chatWorkspaceTitle: "فضای گفتگو",
+                clearChatBtn: "پاک کردن گفتگو",
+                chatSettingsSummary: "تنظیمات گفتگو (دستور سیستم و دما)",
+                systemPromptLabel: "دستور سیستم (System Prompt)",
+                systemPromptDefault: "تو یک دستیار هوشمند و کمک‌کننده هستی.",
+                systemPromptPlaceholder: "رفتار دستیار را مشخص کنید...",
+                temperatureLabel: "دما (Temperature)",
+                chatEmptyTitle: "گفتگو را شروع کنید",
+                chatEmptyDesc: "مدل مورد نظر را از بالا انتخاب کنید، پیام خود را بنویسید و Enter یا دکمه ارسال را بزنید.",
+                chatInputPlaceholder: "پیام خود را بنویسید... (Enter برای ارسال، Shift+Enter برای خط جدید)",
+                sendBtn: "ارسال ↗",
+                thinkingBtn: "در حال پردازش...",
+                youLabel: "شما",
+                assistantLabel: "دستیار",
+                footerText: "استودیو هوش مصنوعی · قدرت‌گرفته از OpenAI API",
+                errTitleValidation: "خطای ورودی",
+                errTitleImage: "خطای تولید تصویر",
+                errTitleChat: "خطای گفتگو",
+                errApiKey: "لطفاً کلید OpenAI API خود را وارد کنید.",
+                errPrompt: "لطفاً توضیح تصویر را وارد کنید.",
+                errModel: "لطفاً شناسه مدل را وارد کنید.",
+                errMessage: "لطفاً پیامی برای ارسال وارد کنید.",
+                errDimensions: "عرض و ارتفاع باید اعداد صحیح بین ۱ تا ۴۰۹۶ باشند.",
+                errCount: "تعداد تصاویر باید عددی صحیح بین ۱ تا ۱۰۰ باشد.",
+                statusPreparing: "در حال آماده‌سازی درخواست‌های تصویر...",
+                statusGenerating: (i, total) => "در حال تولید تصویر " + i + " از " + total + "...",
+                statusGenerated: (n) => "✓ تعداد " + n + " تصویر با موفقیت تولید شد!",
+                statusWaitingChat: (model) => "در انتظار پاسخ از " + model + "...",
+                errorPrefix: "خطا: "
+            }
+        };
+
+        // DOM references
+        const modelSelect = document.getElementById("model");
+        const sizeSelect = document.getElementById("size");
+        const qualitySelect = document.getElementById("quality");
+        const countSelect = document.getElementById("count");
+        const headerModeLabel = document.getElementById("headerModeLabel");
+        const pageSubtitle = document.getElementById("pageSubtitle");
+        const modeWarning = document.getElementById("modeWarning");
+        const imageModeBtn = document.getElementById("imageModeBtn");
+        const chatModeBtn = document.getElementById("chatModeBtn");
+        const imageModeSection = document.getElementById("imageModeSection");
+        const chatModeSection = document.getElementById("chatModeSection");
+        const chatMessagesEl = document.getElementById("chatMessages");
+        const chatInputEl = document.getElementById("chatInput");
+        const chatStatusEl = document.getElementById("chatStatus");
+        const toastContainerEl = document.getElementById("toastContainer");
+        const langEnBtn = document.getElementById("langEnBtn");
+        const langFaBtn = document.getElementById("langFaBtn");
+
+        // Ongoing app state
+        let currentMode = "image";
+        let currentLang = "en";
+        let chatHistory = [];
+
+        function t() {
+            return translations[currentLang];
+        }
+
+        /**
+         * Switch interface language between English (US / LTR) and Persian (FA / RTL)
+         */
+        function setLanguage(lang) {
+            if (!translations[lang]) return;
+            const prevDefaultSysPrompt = translations[currentLang].systemPromptDefault;
+            currentLang = lang;
+            const dict = t();
+
+            document.documentElement.lang = lang;
+            document.documentElement.dir = lang === "fa" ? "rtl" : "ltr";
+            document.title = dict.pageTitle;
+
+            langEnBtn.classList.toggle("active", lang === "en");
+            langEnBtn.setAttribute("aria-pressed", String(lang === "en"));
+            langFaBtn.classList.toggle("active", lang === "fa");
+            langFaBtn.setAttribute("aria-pressed", String(lang === "fa"));
+
+            // Header & Hero
+            document.getElementById("mainTitle").textContent = dict.mainTitle;
+            headerModeLabel.textContent = currentMode === "image" ? dict.headerImage : dict.headerChat;
+            pageSubtitle.textContent = currentMode === "image" ? dict.subtitleImage : dict.subtitleChat;
+            imageModeBtn.textContent = dict.imageModeBtn;
+            chatModeBtn.textContent = dict.chatModeBtn;
+
+            // Shared Panel
+            document.getElementById("apiKeyLabel").textContent = dict.apiKeyLabel;
+            document.getElementById("apiKeyHint").textContent = dict.apiKeyHint;
+            document.getElementById("modelLabel").textContent = dict.modelLabel;
+            document.querySelectorAll("#model optgroup[data-i18n-group]").forEach((group) => {
+                const key = group.getAttribute("data-i18n-group");
+                if (dict[key]) group.label = dict[key];
+            });
+            document.getElementById("customModelOption").textContent = dict.customModelOption;
+            document.getElementById("customModelLabel").textContent = dict.customModelLabel;
+            document.getElementById("customModel").placeholder = dict.customModelPlaceholder;
+            modeWarning.textContent = dict.modeWarning;
+
+            // Image Mode
+            document.getElementById("promptLabel").textContent = dict.promptLabel;
+            document.getElementById("prompt").placeholder = dict.promptPlaceholder;
+            document.getElementById("sizeLabel").textContent = dict.sizeLabel;
+            sizeSelect.querySelectorAll("option[data-size-key]").forEach((opt) => {
+                const key = opt.getAttribute("data-size-key");
+                if (dict.sizes[key]) opt.textContent = dict.sizes[key];
+            });
+            document.getElementById("customWidthLabel").textContent = dict.customWidthLabel;
+            document.getElementById("customHeightLabel").textContent = dict.customHeightLabel;
+            document.getElementById("customSizeHint").textContent = dict.customSizeHint;
+
+            document.getElementById("qualityLabel").textContent = dict.qualityLabel;
+            qualitySelect.querySelectorAll("option[data-quality-key]").forEach((opt) => {
+                const key = opt.getAttribute("data-quality-key");
+                if (dict.qualities[key]) opt.textContent = dict.qualities[key];
+            });
+
+            document.getElementById("countLabel").textContent = dict.countLabel;
+            countSelect.querySelectorAll("option").forEach((opt) => {
+                if (opt.value === "__custom__") {
+                    opt.textContent = dict.customCountOption;
+                } else {
+                    const num = Number(opt.value);
+                    const unit = num === 1 ? dict.countSingular : dict.countPlural;
+                    opt.textContent = num + " " + unit;
+                }
+            });
+            document.getElementById("customCountLabel").textContent = dict.customCountLabel;
+            document.getElementById("customCountHint").textContent = dict.customCountHint;
+
+            const genBtn = document.getElementById("generateBtn");
+            if (!genBtn.disabled) genBtn.textContent = dict.generateBtn;
+            document.getElementById("generatedImagesTitle").textContent = dict.generatedImagesTitle;
+
+            // Chat Mode
+            document.getElementById("chatWorkspaceTitle").textContent = dict.chatWorkspaceTitle;
+            document.getElementById("clearChatBtn").textContent = dict.clearChatBtn;
+            document.getElementById("chatSettingsSummary").textContent = dict.chatSettingsSummary;
+            document.getElementById("systemPromptLabel").textContent = dict.systemPromptLabel;
+            const sysInput = document.getElementById("systemPrompt");
+            if (sysInput.value.trim() === prevDefaultSysPrompt) {
+                sysInput.value = dict.systemPromptDefault;
+            }
+            sysInput.placeholder = dict.systemPromptPlaceholder;
+            document.getElementById("temperatureLabel").textContent = dict.temperatureLabel;
+
+            const emptyTitle = document.getElementById("chatEmptyTitle");
+            const emptyDesc = document.getElementById("chatEmptyDesc");
+            if (emptyTitle) emptyTitle.textContent = dict.chatEmptyTitle;
+            if (emptyDesc) emptyDesc.textContent = dict.chatEmptyDesc;
+
+            chatInputEl.placeholder = dict.chatInputPlaceholder;
+            const sendBtn = document.getElementById("sendChatBtn");
+            if (!sendBtn.disabled) sendBtn.textContent = dict.sendBtn;
+
+            document.getElementById("footerText").textContent = dict.footerText;
+        }
+
+        /**
+         * Display a bottom-left error toast notification with auto-dismiss (7s)
+         * that pauses on hover and can be manually closed.
+         */
+        function showErrorToast(title, message) {
+            const toast = document.createElement("div");
+            toast.className = "toast";
+            toast.setAttribute("role", "alert");
+
+            const icon = document.createElement("div");
+            icon.className = "toast-icon";
+            icon.textContent = "!";
+
+            const body = document.createElement("div");
+            body.className = "toast-body";
+
+            const titleEl = document.createElement("div");
+            titleEl.className = "toast-title";
+            titleEl.textContent = title || "Error";
+
+            const msgEl = document.createElement("div");
+            msgEl.className = "toast-message";
+            msgEl.textContent = message || "An unexpected error occurred.";
+
+            body.append(titleEl, msgEl);
+
+            const closeBtn = document.createElement("button");
+            closeBtn.type = "button";
+            closeBtn.className = "toast-close";
+            closeBtn.setAttribute("aria-label", "Close error notification");
+            closeBtn.textContent = "×";
+
+            let dismissTimer = null;
+            let remainingMs = 7000;
+            let startTime = Date.now();
+            let isClosing = false;
+
+            const dismiss = () => {
+                if (isClosing) return;
+                isClosing = true;
+                clearTimeout(dismissTimer);
+                toast.classList.add("closing");
+                setTimeout(() => {
+                    toast.remove();
+                }, 220);
+            };
+
+            const startTimer = () => {
+                startTime = Date.now();
+                clearTimeout(dismissTimer);
+                dismissTimer = setTimeout(dismiss, remainingMs);
+            };
+
+            const pauseTimer = () => {
+                clearTimeout(dismissTimer);
+                remainingMs = Math.max(500, remainingMs - (Date.now() - startTime));
+            };
+
+            closeBtn.addEventListener("click", dismiss);
+            toast.addEventListener("mouseenter", pauseTimer);
+            toast.addEventListener("mouseleave", startTimer);
+
+            toast.append(icon, body, closeBtn);
+            toastContainerEl.appendChild(toast);
+            startTimer();
+        }
+
+        // Toggle custom input fields when "__custom__" is selected
+        modelSelect.addEventListener("change", () => {
+            document.getElementById("customModelBox").style.display =
+                modelSelect.value === "__custom__" ? "block" : "none";
+        });
+
+        sizeSelect.addEventListener("change", () => {
+            document.getElementById("customSizeBox").style.display =
+                sizeSelect.value === "__custom__" ? "block" : "none";
+        });
+
+        countSelect.addEventListener("change", () => {
+            document.getElementById("customCountBox").style.display =
+                countSelect.value === "__custom__" ? "block" : "none";
+        });
+
+        // Allow pressing Enter to send in chat (Shift+Enter inserts a newline)
+        chatInputEl.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+                sendChatMessage();
+            }
+        });
+
+        /**
+         * Switch between Image Mode and Text Chat Mode while keeping
+         * API key and model selection shared.
+         */
+        function setMode(mode) {
+            currentMode = mode;
+            const isImage = mode === "image";
+            const dict = t();
+
+            imageModeBtn.classList.toggle("active", isImage);
+            imageModeBtn.setAttribute("aria-selected", String(isImage));
+            chatModeBtn.classList.toggle("active", !isImage);
+            chatModeBtn.setAttribute("aria-selected", String(!isImage));
+
+            imageModeSection.classList.toggle("hidden", !isImage);
+            chatModeSection.classList.toggle("hidden", isImage);
+
+            if (isImage) {
+                headerModeLabel.textContent = dict.headerImage;
+                pageSubtitle.textContent = dict.subtitleImage;
+            } else {
+                headerModeLabel.textContent = dict.headerChat;
+                pageSubtitle.textContent = dict.subtitleChat;
+            }
+
+            modeWarning.textContent = dict.modeWarning;
+        }
+
+        function setStatus(el, message, isError = false) {
+            el.textContent = message;
+            el.classList.toggle("error", isError);
+        }
+
+        function getModel() {
+            return modelSelect.value === "__custom__"
+                ? document.getElementById("customModel").value.trim()
+                : modelSelect.value;
+        }
+
+        function getSize() {
+            if (sizeSelect.value !== "__custom__") return sizeSelect.value;
+
+            const width = Number(document.getElementById("customWidth").value);
+            const height = Number(document.getElementById("customHeight").value);
+
+            if (
+                !Number.isInteger(width) ||
+                !Number.isInteger(height) ||
+                width < 1 ||
+                height < 1 ||
+                width > 4096 ||
+                height > 4096
+            ) {
+                throw new Error(t().errDimensions);
+            }
+
+            return width + "x" + height;
+        }
+
+        function getCount() {
+            const count =
+                countSelect.value === "__custom__"
+                    ? Number(document.getElementById("customCount").value)
+                    : Number(countSelect.value);
+
+            if (!Number.isInteger(count) || count < 1 || count > 100) {
+                throw new Error(t().errCount);
+            }
+
+            return count;
+        }
+
+        /**
+         * Image Mode: Generate images via OpenAI Images API
+         */
+        async function generateImages() {
+            const dict = t();
+            const apiKey = document.getElementById("apiKey").value.trim();
+            const prompt = document.getElementById("prompt").value.trim();
+            const model = getModel();
+            const quality = document.getElementById("quality").value;
+
+            const button = document.getElementById("generateBtn");
+            const status = document.getElementById("status");
+            const result = document.getElementById("result");
+            const gallery = document.getElementById("gallery");
+
+            if (!apiKey) {
+                setStatus(status, dict.errApiKey, true);
+                showErrorToast(dict.errTitleValidation, dict.errApiKey);
+                return;
+            }
+
+            if (!prompt) {
+                setStatus(status, dict.errPrompt, true);
+                showErrorToast(dict.errTitleValidation, dict.errPrompt);
+                return;
+            }
+
+            if (!model || model === "__custom__") {
+                setStatus(status, dict.errModel, true);
+                showErrorToast(dict.errTitleValidation, dict.errModel);
+                return;
+            }
+
+            let size, count;
+
+            try {
+                size = getSize();
+                count = getCount();
+            } catch (error) {
+                setStatus(status, error.message, true);
+                showErrorToast(dict.errTitleValidation, error.message);
+                return;
+            }
+
+            button.disabled = true;
+            button.textContent = dict.generatingBtn;
+            setStatus(status, dict.statusPreparing, false);
+            gallery.innerHTML = "";
+            result.style.display = "none";
+
+            try {
+                const images = [];
+
+                for (let i = 0; i < count; i += 1) {
+                    setStatus(status, t().statusGenerating(i + 1, count), false);
+
+                    const response = await fetch(
+                        "https://api.openai.com/v1/images/generations",
+                        {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json",
+                                Authorization: "Bearer " + apiKey,
+                            },
+                            body: JSON.stringify({
+                                model,
+                                prompt,
+                                size,
+                                quality,
+                                n: 1,
+                            }),
+                        },
+                    );
+
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(data.error?.message || "API request failed.");
+                    }
+
+                    const item = data.data?.[0];
+                    let imageUrl = "";
+                    if (item?.b64_json) {
+                        imageUrl = "data:image/png;base64," + item.b64_json;
+                    } else if (item?.url) {
+                        imageUrl = item.url;
+                    } else {
+                        throw new Error("No image data returned.");
+                    }
+
+                    images.push(imageUrl);
+
+                    const card = document.createElement("div");
+                    card.className = "image-card";
+
+                    const img = document.createElement("img");
+                    img.src = imageUrl;
+                    img.alt = t().imageCardInfo(i + 1, size);
+
+                    const info = document.createElement("p");
+                    info.textContent = t().imageCardInfo(i + 1, size);
+
+                    const download = document.createElement("a");
+                    download.href = imageUrl;
+                    download.download = "ai-image-" + (i + 1) + ".png";
+                    download.target = "_blank";
+                    download.rel = "noopener noreferrer";
+                    download.textContent = t().downloadImage(i + 1);
+                    download.className = "download";
+
+                    card.append(img, info, download);
+                    gallery.appendChild(card);
+                }
+
+                result.style.display = "block";
+                setStatus(status, t().statusGenerated(images.length), false);
+            } catch (error) {
+                console.error(error);
+                setStatus(status, t().errorPrefix + error.message, true);
+                showErrorToast(t().errTitleImage, error.message);
+            } finally {
+                button.disabled = false;
+                button.textContent = t().generateBtn;
+            }
+        }
+
+        /**
+         * Safely escape HTML and format code blocks / inline code / line breaks
+         */
+        function formatSafeMessageHTML(text) {
+            const escapeHtml = (str) =>
+                str
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#39;");
+
+            // Split on fenced code blocks ```...```
+            const segments = text.split(/(```[\s\S]*?```)/g);
+
+            return segments
+                .map((segment) => {
+                    if (segment.startsWith("```") && segment.endsWith("```")) {
+                        const inner = segment.slice(3, -3).replace(/^[a-zA-Z0-9_-]*\n/, "");
+                        return "<pre><code>" + escapeHtml(inner) + "</code></pre>";
+                    }
+
+                    // Escape regular text, then format inline `code` and line breaks
+                    let escaped = escapeHtml(segment);
+                    escaped = escaped.replace(/`([^`\n]+)`/g, "<code>$1</code>");
+                    escaped = escaped.replace(/\n/g, "<br />");
+                    return escaped;
+                })
+                .join("");
+        }
+
+        /**
+         * Render a single message bubble in the chat area
+         */
+        function appendMessageBubble(role, content, modelLabel = "") {
+            const emptyState = document.getElementById("chatEmptyState");
+            if (emptyState) {
+                emptyState.remove();
+            }
+
+            const row = document.createElement("div");
+            row.className = "message-row " + role;
+
+            const meta = document.createElement("div");
+            meta.className = "message-meta";
+            meta.textContent = role === "user" ? t().youLabel : (modelLabel || t().assistantLabel);
+
+            const bubble = document.createElement("div");
+            bubble.className = "message-bubble";
+            bubble.innerHTML = formatSafeMessageHTML(content);
+
+            row.append(meta, bubble);
+            chatMessagesEl.appendChild(row);
+            chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+        }
+
+        /**
+         * Clear chat history and restore empty state
+         */
+        function clearChat() {
+            const dict = t();
+            chatHistory = [];
+            chatMessagesEl.innerHTML = `
+                <div class="chat-empty" id="chatEmptyState">
+                    <strong id="chatEmptyTitle">${dict.chatEmptyTitle}</strong>
+                    <span id="chatEmptyDesc">${dict.chatEmptyDesc}</span>
+                </div>
+            `;
+            setStatus(chatStatusEl, "", false);
+        }
+
+        /**
+         * Text Chat Mode: Send message via OpenAI Chat Completions API
+         */
+        async function sendChatMessage() {
+            const dict = t();
+            const apiKey = document.getElementById("apiKey").value.trim();
+            const model = getModel();
+            const userText = chatInputEl.value.trim();
+            const systemPrompt = document.getElementById("systemPrompt").value.trim();
+            const temperature = Number(document.getElementById("temperature").value);
+            const sendBtn = document.getElementById("sendChatBtn");
+
+            if (!apiKey) {
+                setStatus(chatStatusEl, dict.errApiKey, true);
+                showErrorToast(dict.errTitleValidation, dict.errApiKey);
+                return;
+            }
+
+            if (!model || model === "__custom__") {
+                setStatus(chatStatusEl, dict.errModel, true);
+                showErrorToast(dict.errTitleValidation, dict.errModel);
+                return;
+            }
+
+            if (!userText) {
+                setStatus(chatStatusEl, dict.errMessage, true);
+                showErrorToast(dict.errTitleValidation, dict.errMessage);
+                return;
+            }
+
+            // Build request payload with system prompt (if provided) + conversation history
+            const messagesPayload = [];
+            if (systemPrompt) {
+                messagesPayload.push({ role: "system", content: systemPrompt });
+            }
+            for (const msg of chatHistory) {
+                messagesPayload.push({ role: msg.role, content: msg.content });
+            }
+            messagesPayload.push({ role: "user", content: userText });
+
+            sendBtn.disabled = true;
+            sendBtn.textContent = dict.thinkingBtn;
+            setStatus(chatStatusEl, dict.statusWaitingChat(model), false);
+
+            try {
+                const response = await fetch(
+                    "https://api.openai.com/v1/chat/completions",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            Authorization: "Bearer " + apiKey,
+                        },
+                        body: JSON.stringify({
+                            model,
+                            messages: messagesPayload,
+                            temperature: Number.isFinite(temperature) ? temperature : 0.7,
+                        }),
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error?.message || "Chat API request failed.");
+                }
+
+                const assistantReply = data.choices?.[0]?.message?.content;
+                if (typeof assistantReply !== "string") {
+                    throw new Error("No text response returned by the model.");
+                }
+
+                // Commit both user message and assistant reply to history & UI
+                chatHistory.push({ role: "user", content: userText });
+                chatHistory.push({ role: "assistant", content: assistantReply });
+
+                appendMessageBubble("user", userText);
+                appendMessageBubble("assistant", assistantReply, model);
+
+                chatInputEl.value = "";
+                setStatus(chatStatusEl, "", false);
+            } catch (error) {
+                console.error(error);
+                // Keep user's input in the composer so nothing is lost on error
+                setStatus(chatStatusEl, t().errorPrefix + error.message, true);
+                showErrorToast(t().errTitleChat, error.message);
+            } finally {
+                sendBtn.disabled = false;
+                sendBtn.textContent = t().sendBtn;
+            }
+        }
+    </script>
+</body>
+
+</html>
