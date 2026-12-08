@@ -2,7 +2,7 @@
 
 A modern, single-file web studio for **OpenAI Image Generation** and **Text Chat**, featuring a dark-blue glassmorphism interface and full **English (US / LTR)** and **Persian (FA / RTL)** language support.
 
-🔗 **Live Demo:** [https://YOUR-USERNAME.github.io/YOUR-REPO-NAME/](https://YOUR-USERNAME.github.io/YOUR-REPO-NAME/)
+🔗 **Live Demo:** [https://0q-storm-p0.github.io/openai-ai-studio/](https://0q-storm-p0.github.io/openai-ai-studio/)
 
 ---
 
@@ -28,7 +28,7 @@ A modern, single-file web studio for **OpenAI Image Generation** and **Text Chat
 
 ## 🚀 How to Use
 
-1. Open the [Live Demo](https://YOUR-USERNAME.github.io/YOUR-REPO-NAME/) (or open `index.html` locally in any modern browser).
+1. Open the [Live Demo](https://0q-storm-p0.github.io/openai-ai-studio/) (or open `index.html` locally in any modern browser).
 2. Enter your **OpenAI API Key** (`sk-...`).
 3. Choose a model from the dropdown or enter a **Custom Model ID**.
 4. Switch between **🖼️ Image Mode** and **💬 Text Chat Mode** at the top and start creating.
